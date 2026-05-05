@@ -30,3 +30,4 @@ C:\is-labs\lab4\IsLabApp\obj\Debug\net9.0\refint\IsLabApp.dll
 C:\is-labs\lab4\IsLabApp\obj\Debug\net9.0\IsLabApp.pdb
 C:\is-labs\lab4\IsLabApp\obj\Debug\net9.0\IsLabApp.genruntimeconfig.cache
 C:\is-labs\lab4\IsLabApp\obj\Debug\net9.0\ref\IsLabApp.dll
+C:\is-labs\lab4\IsLabApp\obj\Debug\net9.0\IsLabApp.sourcelink.json

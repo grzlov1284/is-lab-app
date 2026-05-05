@@ -1,29 +1,41 @@
-using IsLabApp.Models;
-using IsLabApp.Services;
-
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddSingleton<NoteService>();
+
+// Add services to the container.
+// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-app.MapGet("/health", () => Results.Ok(new { status = "ok", timestamp = DateTime.UtcNow }));
-app.MapGet("/version", (IConfiguration config) =>
+// Configure the HTTP request pipeline.
+if (app.Environment.IsDevelopment())
 {
-    var name = config["App:Name"] ?? "IsLabApp";
-    var version = config["App:Version"] ?? "0.0.1";
-    return Results.Ok(new { name, version });
-});
+    app.MapOpenApi();
+}
 
-app.MapGet("/api/notes", (NoteService service) => Results.Ok(service.GetAll()));
-app.MapGet("/api/notes/{id}", (int id, NoteService service) =>
-    service.GetById(id) is Note note ? Results.Ok(note) : Results.NotFound());
-app.MapPost("/api/notes", (Note note, NoteService service) =>
+app.UseHttpsRedirection();
+
+var summaries = new[]
 {
-    if (string.IsNullOrWhiteSpace(note.Title) || string.IsNullOrWhiteSpace(note.Text))
-        return Results.BadRequest("Title and Text required.");
-    return Results.Created($"/api/notes/{note.Id}", service.Create(note));
-});
-app.MapDelete("/api/notes/{id}", (int id, NoteService service) =>
-    service.Delete(id) ? Results.NoContent() : Results.NotFound());
+    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
+};
+
+app.MapGet("/weatherforecast", () =>
+{
+    var forecast =  Enumerable.Range(1, 5).Select(index =>
+        new WeatherForecast
+        (
+            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
+            Random.Shared.Next(-20, 55),
+            summaries[Random.Shared.Next(summaries.Length)]
+        ))
+        .ToArray();
+    return forecast;
+})
+.WithName("GetWeatherForecast");
 
 app.Run();
+
+record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
+{
+    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
+}
